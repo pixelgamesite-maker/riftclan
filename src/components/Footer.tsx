@@ -15,9 +15,6 @@ export function Footer() {
             <a href="https://x.com/riftclans" target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-brass">
               X
             </a>
-            <a href="https://github.com/pixelgamesite-maker/riftclan" target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-brass">
-              GitHub
-            </a>
             <a href="https://inkonchain.com" target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-brass">
               Ink
             </a>
