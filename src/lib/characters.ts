@@ -1,4 +1,4 @@
-export type Element = "Fire" | "Water" | "Wind" | "Earth";
+export type Element = "Fire" | "Water" | "Wind" | "Earth" | "Lightning";
 
 export interface Character {
   slug: string;
@@ -16,21 +16,25 @@ export const ELEMENT_COLOR: Record<Element, string> = {
   Water: "#4fb3ff",
   Wind: "#b9e3d6",
   Earth: "#d9a35b",
+  Lightning: "#ffe14d",
 };
 
-/** Beats map: each element beats the one it points to. */
-export const BEATS: Record<Element, Element> = {
-  Water: "Fire",
-  Fire: "Earth",
-  Earth: "Wind",
-  Wind: "Water",
-};
+/**
+ * Five elements on a balanced star: each beats two and loses to two.
+ * Order around the pentagon. Each element beats the next two clockwise.
+ */
+export const ELEMENT_ORDER: Element[] = ["Water", "Fire", "Earth", "Lightning", "Wind"];
+
+export const BEATS: Record<Element, [Element, Element]> = Object.fromEntries(
+  ELEMENT_ORDER.map((el, i) => [el, [ELEMENT_ORDER[(i + 1) % 5], ELEMENT_ORDER[(i + 2) % 5]]])
+) as Record<Element, [Element, Element]>;
 
 export const CLANS: Record<Element, string> = {
   Fire: "Emberfall",
   Water: "Tidewater",
   Wind: "Galehook",
   Earth: "Stonebound",
+  Lightning: "Stormcall",
 };
 
 export const characters: Character[] = [
@@ -73,18 +77,18 @@ export const characters: Character[] = [
   {
     slug: "street-runner",
     name: "GG",
-    clan: CLANS.Fire,
-    element: "Fire",
-    lore: "Tags every wall on his route and wins every race he starts. The chain is real gold. Mostly.",
+    clan: CLANS.Lightning,
+    element: "Lightning",
+    lore: "Leaves a lightning bolt on every wall he passes and wins every race he starts. The chain is real gold. Mostly.",
     image: "/art/street-runner.webp",
     focus: "55% 35%",
   },
   {
     slug: "monk",
     name: "Crow Monk",
-    clan: CLANS.Wind,
-    element: "Wind",
-    lore: "Sits so still the crows forget he is there. He counts his beads and the market's candles the same way.",
+    clan: CLANS.Earth,
+    element: "Earth",
+    lore: "Sits so still, by a boulder older than the chain, that the crows forget he is there. He counts his beads and the market's candles the same way.",
     image: "/art/monk.webp",
     focus: "65% 40%",
   },

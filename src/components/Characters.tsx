@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { CLANS, ELEMENT_COLOR, characters, type Element } from "@/lib/characters";
+import { CLANS, ELEMENT_COLOR, ELEMENT_ORDER, characters } from "@/lib/characters";
 
 export function Characters() {
   const [active, setActive] = useState(0);
@@ -13,14 +13,14 @@ export function Characters() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <div className="max-w-xl">
-            <h2 className="display text-[clamp(2.8rem,6vw,4.75rem)]">Four clans, one rift</h2>
+            <h2 className="display text-[clamp(2.8rem,6vw,4.75rem)]">Five clans, one rift</h2>
             <p className="mt-5 text-lg text-muted">
               Each hero belongs to a clan, and each clan fights with one element. Your wallet draws one of
               them.
             </p>
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Clans and their elements">
-            {(Object.keys(CLANS) as Element[]).map((el) => (
+            {ELEMENT_ORDER.map((el) => (
               <li key={el} className="inline-flex items-center gap-2 text-[0.95rem]">
                 <span className="h-3 w-3 rotate-45 border border-abyss" style={{ background: ELEMENT_COLOR[el] }} aria-hidden />
                 <span className="font-semibold">{CLANS[el]}</span>

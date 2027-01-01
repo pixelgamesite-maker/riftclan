@@ -1,61 +1,70 @@
 import Image from "next/image";
-import { BEATS, ELEMENT_COLOR, type Element } from "@/lib/characters";
+import { BEATS, ELEMENT_COLOR, ELEMENT_ORDER } from "@/lib/characters";
 
-const ring: { el: Element; x: number; y: number }[] = [
-  { el: "Water", x: 160, y: 46 },
-  { el: "Fire", x: 274, y: 160 },
-  { el: "Earth", x: 160, y: 274 },
-  { el: "Wind", x: 46, y: 160 },
-];
+const C = 160;
+const R = 112;
+const NODE = 31;
+const nodes = ELEMENT_ORDER.map((el, i) => {
+  const a = ((-90 + i * 72) * Math.PI) / 180;
+  return { el, x: C + R * Math.cos(a), y: C + R * Math.sin(a) };
+});
 
 function ElementCycle() {
-  const pos = Object.fromEntries(ring.map((r) => [r.el, r]));
+  const at = Object.fromEntries(nodes.map((n) => [n.el, n]));
+  const arrows = nodes.flatMap(({ el }) =>
+    BEATS[el].map((target, k) => {
+      const a = at[el];
+      const b = at[target];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy);
+      const ux = dx / len;
+      const uy = dy / len;
+      return {
+        key: `${el}-${target}`,
+        inner: k === 1,
+        x1: a.x + ux * (NODE + 4),
+        y1: a.y + uy * (NODE + 4),
+        x2: b.x - ux * (NODE + 7),
+        y2: b.y - uy * (NODE + 7),
+      };
+    })
+  );
+  const summary = ELEMENT_ORDER.map((el) => `${el} beats ${BEATS[el].join(" and ")}`).join(". ");
+
   return (
     <svg viewBox="0 0 320 320" className="h-auto w-full max-w-[300px]" role="img" aria-labelledby="cycle-title">
-      <title id="cycle-title">
-        Element cycle: Water beats Fire, Fire beats Earth, Earth beats Wind, Wind beats Water.
-      </title>
+      <title id="cycle-title">{`Element cycle. ${summary}.`}</title>
       <defs>
-        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
           <path d="M0 0 L10 5 L0 10 z" fill="#f1ece2" />
         </marker>
       </defs>
-      {ring.map(({ el }) => {
-        const a = pos[el];
-        const b = pos[BEATS[el]];
-        // curve outward around the ring
-        const mx = (a.x + b.x) / 2 + (a.y + b.y) / 2 - 160 - 0;
-        const my = (a.y + b.y) / 2 - ((a.x + b.x) / 2 - 160);
-        const cx = 160 + (mx - 160) * 1.2;
-        const cy = 160 + (my - 160) * 1.2;
-        const k = 0.34;
-        const sx = a.x + (b.x - a.x) * k * 0.55;
-        const sy = a.y + (b.y - a.y) * k * 0.55;
-        const ex = b.x - (b.x - a.x) * k * 0.55;
-        const ey = b.y - (b.y - a.y) * k * 0.55;
-        return (
-          <path
-            key={el}
-            d={`M${sx} ${sy} Q${cx} ${cy} ${ex} ${ey}`}
-            fill="none"
-            stroke="#f1ece2"
-            strokeWidth="2.5"
-            strokeDasharray="1 7"
-            strokeLinecap="round"
-            markerEnd="url(#arrow)"
-          />
-        );
-      })}
-      {ring.map(({ el, x, y }) => (
+      {arrows.map((a) => (
+        <line
+          key={a.key}
+          x1={a.x1}
+          y1={a.y1}
+          x2={a.x2}
+          y2={a.y2}
+          stroke="#f1ece2"
+          strokeWidth={a.inner ? 2 : 2.4}
+          strokeDasharray={a.inner ? "2 5" : undefined}
+          strokeLinecap="round"
+          opacity={a.inner ? 0.9 : 1}
+          markerEnd="url(#arrow)"
+        />
+      ))}
+      {nodes.map(({ el, x, y }) => (
         <g key={el}>
-          <circle cx={x + 4} cy={y + 4} r="34" fill="#0c0a1a" />
-          <circle cx={x} cy={y} r="34" fill={ELEMENT_COLOR[el]} stroke="#0c0a1a" strokeWidth="3" />
+          <circle cx={x + 4} cy={y + 4} r={NODE} fill="#0c0a1a" />
+          <circle cx={x} cy={y} r={NODE} fill={ELEMENT_COLOR[el]} stroke="#0c0a1a" strokeWidth="3" />
           <text
             x={x}
-            y={y + 6}
+            y={y + 5}
             textAnchor="middle"
             fill="#0c0a1a"
-            style={{ font: "850 17px 'Archivo Variable', sans-serif", fontStretch: "75%" }}
+            style={{ font: `850 ${el.length > 6 ? 12.5 : 14.5}px 'Archivo Variable', sans-serif`, fontStretch: "68%" }}
           >
             {el}
           </text>
@@ -90,7 +99,16 @@ export function CardGame() {
           </span>
           <div className="panel panel-sm halftone mx-auto mt-8 grid w-full max-w-[320px] place-items-center bg-night p-4 sm:absolute sm:-bottom-10 sm:-right-8 sm:mt-0 sm:w-[300px]">
             <ElementCycle />
-            <p className="mt-1 text-center text-sm text-muted">Arrows point at what each element beats.</p>
+            <p className="mt-1 text-center text-sm text-muted">Every element beats two and loses to two.</p>
+            <ul className="mt-3 w-full space-y-1 border-t-2 border-abyss pt-3 text-[0.85rem]">
+              {ELEMENT_ORDER.map((el) => (
+                <li key={el} className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rotate-45 border border-abyss" style={{ background: ELEMENT_COLOR[el] }} aria-hidden />
+                  <span className="font-semibold">{el}</span>
+                  <span className="text-muted">beats {BEATS[el].join(" and ")}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
