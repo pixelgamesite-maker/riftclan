@@ -1,78 +1,128 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDown, Zap } from "lucide-react";
+import { useRef } from "react";
+
+type PanelSpec = {
+  src: string;
+  alt: string;
+  className: string;
+  depth: number;
+  focus?: string;
+  caption?: string;
+};
+
+const panels: PanelSpec[] = [
+  {
+    src: "/art/fox-spirit.webp",
+    alt: "A boy in red robes walking beside a giant nine-tailed fox",
+    className: "left-[2%] top-0 w-[94%] aspect-[3/1] -rotate-2 z-10",
+    depth: 10,
+    focus: "30% 40%",
+  },
+  {
+    src: "/art/street-runner.webp",
+    alt: "A red-haired kid in an orange vest against a graffiti wall",
+    className: "left-0 top-[30%] w-[46%] aspect-[4/5] rotate-2 z-20",
+    depth: 18,
+    focus: "55% 30%",
+  },
+  {
+    src: "/art/beast-rider.webp",
+    alt: "A rider on a snarling wolf facing a polar bear in the snow",
+    className: "right-0 top-[27%] w-[52%] aspect-square -rotate-[1.5deg] z-10",
+    depth: 14,
+    focus: "30% 50%",
+    caption: "Frost Rider of Tidewater",
+  },
+  {
+    src: "/art/swamp-scout.webp",
+    alt: "A scout crouched on a rock in a lily pond, sheltering under a leaf",
+    className: "left-[30%] top-[68%] w-[40%] aspect-square rotate-3 z-30",
+    depth: 26,
+    focus: "50% 45%",
+  },
+];
 
 export function Hero() {
+  const stage = useRef<HTMLDivElement>(null);
+
+  const onMove = (e: React.PointerEvent) => {
+    const el = stage.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--px", x.toFixed(3));
+    el.style.setProperty("--py", y.toFixed(3));
+  };
+  const onLeave = () => {
+    stage.current?.style.setProperty("--px", "0");
+    stage.current?.style.setProperty("--py", "0");
+  };
+
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
-      {/* Background effects */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-600/10 rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        {/* Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-purple-500/30 bg-purple-500/10 mb-8">
-          <Zap className="h-4 w-4 text-purple-400" />
-          <span className="text-sm text-purple-300">Built on Ink Chain</span>
+    <section id="top" className="relative overflow-hidden pt-28 pb-16 sm:pt-36 lg:pb-24">
+      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
+        <div className="relative z-10 max-w-xl">
+          <p className="mb-6 inline-flex items-center gap-2 border-2 border-paper/20 bg-night/70 px-3 py-1.5 text-sm text-muted">
+            <span className="h-2 w-2 rotate-45 bg-violet" aria-hidden />
+            A clan universe on Ink
+          </p>
+          <h1 className="display text-[clamp(3.6rem,9vw,7.25rem)] text-paper">
+            Your trades leave ink.
+          </h1>
+          <p className="mt-7 max-w-md text-lg text-muted">
+            Rift Clans reads your wallet on Ink and draws it as a card. Share it now. Fight with it when
+            Duels open.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-4">
+            <a href="#wrapped" className="btn btn-brass">
+              Read my wallet
+            </a>
+            <a href="#clans" className="btn btn-ghost">
+              Meet the clans
+            </a>
+          </div>
         </div>
 
-        {/* Title */}
-        <h1 className="text-5xl sm:text-7xl font-bold mb-6 leading-tight">
-          Your <span className="gradient-text">Ink Chain</span>
-          <br />
-          Footprint
-        </h1>
-
-        <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-10">
-          Track your trading volume, generate shareable activity cards, and
-          prepare for battle in the Rift Clans card game.
-        </p>
-
-        {/* CTA */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
-          <a
-            href="#wrapped"
-            className="px-8 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-semibold hover:opacity-90 transition-opacity"
-          >
-            Check Your Volume
-          </a>
-          <a
-            href="#game"
-            className="px-8 py-3 rounded-xl border border-white/10 text-zinc-300 font-semibold hover:bg-white/5 transition-colors"
-          >
-            Card Game →
-          </a>
-        </div>
-
-        {/* Character showcase */}
-        <div className="flex items-end justify-center gap-2 sm:gap-4">
-          {[
-            { src: "/characters/shadow-blade.png", alt: "Shadow Blade", size: "h-28 sm:h-40" },
-            { src: "/characters/beast-rider.png", alt: "Beast Rider", size: "h-36 sm:h-52" },
-            { src: "/characters/fox-spirit.png", alt: "Fox Spirit", size: "h-32 sm:h-44", wide: true },
-            { src: "/characters/dark-scholar.png", alt: "Dark Scholar", size: "h-36 sm:h-52" },
-            { src: "/characters/monk.png", alt: "Monk", size: "h-28 sm:h-40" },
-          ].map((char) => (
-            <div
-              key={char.alt}
-              className={`relative ${char.size} ${char.wide ? "w-40 sm:w-56" : "w-24 sm:w-36"} rounded-xl overflow-hidden border border-white/10 card-hover`}
+        <div
+          ref={stage}
+          onPointerMove={onMove}
+          onPointerLeave={onLeave}
+          className="relative mx-auto aspect-[1/1.02] w-full max-w-[640px]"
+          style={{ ["--px" as string]: 0, ["--py" as string]: 0 }}
+        >
+          {panels.map((p, i) => (
+            <figure
+              key={p.src}
+              className={`panel absolute ${p.className}`}
+              style={{
+                translate: `calc(var(--px) * ${p.depth}px) calc(var(--py) * ${p.depth}px)`,
+                transition: "translate 300ms cubic-bezier(.2,.7,.3,1)",
+              }}
             >
               <Image
-                src={char.src}
-                alt={char.alt}
+                src={p.src}
+                alt={p.alt}
                 fill
-                className="object-cover object-top"
+                priority={i < 2}
+                sizes="(min-width: 1024px) 600px, 90vw"
+                className="object-cover"
+                style={{ objectPosition: p.focus }}
               />
-            </div>
+              {p.caption && (
+                <figcaption className="lore absolute right-2 top-2 whitespace-nowrap border-2 border-abyss bg-paper px-2 py-0.5 text-[0.78rem] text-abyss sm:right-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[0.95rem]">
+                  {p.caption}
+                </figcaption>
+              )}
+            </figure>
           ))}
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="mt-12 animate-bounce">
-          <ArrowDown className="h-5 w-5 text-zinc-600 mx-auto" />
+          {/* burst behind the stack */}
+          <div
+            aria-hidden
+            className="halftone absolute -inset-6 -z-10 rounded-full opacity-70 [mask-image:radial-gradient(closest-side,black,transparent)]"
+          />
         </div>
       </div>
     </section>

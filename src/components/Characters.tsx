@@ -1,96 +1,93 @@
 "use client";
 
 import Image from "next/image";
-
-const characters = [
-  {
-    name: "Shadow Blade",
-    clan: "Storm Clan",
-    element: "Wind",
-    image: "/characters/shadow-blade.png",
-    color: "from-slate-600 to-slate-800",
-  },
-  {
-    name: "Beast Rider",
-    clan: "Frost Clan",
-    element: "Ice",
-    image: "/characters/beast-rider.png",
-    color: "from-blue-600 to-slate-800",
-  },
-  {
-    name: "Dark Scholar",
-    clan: "Void Clan",
-    element: "Dark",
-    image: "/characters/dark-scholar.png",
-    color: "from-emerald-700 to-slate-900",
-  },
-  {
-    name: "Street Runner",
-    clan: "Blaze Clan",
-    element: "Fire",
-    image: "/characters/street-runner.png",
-    color: "from-orange-600 to-red-900",
-  },
-  {
-    name: "Monk",
-    clan: "Earth Clan",
-    element: "Earth",
-    image: "/characters/monk.png",
-    color: "from-amber-700 to-stone-900",
-  },
-  {
-    name: "Swamp Scout",
-    clan: "Tide Clan",
-    element: "Water",
-    image: "/characters/swamp-scout.png",
-    color: "from-green-600 to-teal-900",
-  },
-];
+import { useState } from "react";
+import { CLANS, ELEMENT_COLOR, characters, type Element } from "@/lib/characters";
 
 export function Characters() {
+  const [active, setActive] = useState(0);
+  const c = characters[active];
+
   return (
-    <section id="characters" className="py-24 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl font-bold mb-4">
-            Meet the <span className="gradient-text">Clans</span>
-          </h2>
-          <p className="text-zinc-400 max-w-lg mx-auto">
-            Each clan wields a different element. Your trading volume determines
-            your card power.
-          </p>
+    <section id="clans" className="relative scroll-mt-20 border-t-2 border-abyss bg-night/40 py-24 sm:py-32">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-8">
+          <div className="max-w-xl">
+            <h2 className="display text-[clamp(2.8rem,6vw,4.75rem)]">Four clans, one rift</h2>
+            <p className="mt-5 text-lg text-muted">
+              Each hero belongs to a clan, and each clan fights with one element. Your wallet draws one of
+              them.
+            </p>
+          </div>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Clans and their elements">
+            {(Object.keys(CLANS) as Element[]).map((el) => (
+              <li key={el} className="inline-flex items-center gap-2 text-[0.95rem]">
+                <span className="h-3 w-3 rotate-45 border border-abyss" style={{ background: ELEMENT_COLOR[el] }} aria-hidden />
+                <span className="font-semibold">{CLANS[el]}</span>
+                <span className="text-muted">{el}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
-          {characters.map((char) => (
-            <div
-              key={char.name}
-              className="group relative rounded-2xl overflow-hidden border border-white/5 card-hover cursor-pointer"
-            >
-              <div className="aspect-square relative">
-                <Image
-                  src={char.image}
-                  alt={char.name}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                {/* Gradient overlay */}
-                <div
-                  className={`absolute inset-0 bg-gradient-to-t ${char.color} opacity-40`}
-                />
-                {/* Bottom info */}
-                <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
-                  <p className="font-bold text-lg">{char.name}</p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-zinc-400">{char.clan}</span>
-                    <span className="text-xs px-2 py-1 rounded-full bg-white/10 text-zinc-300">
-                      {char.element}
-                    </span>
-                  </div>
-                </div>
-              </div>
+        <div className="mt-14 grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
+          {/* spotlight */}
+          <figure className="relative">
+            <div className="panel aspect-[4/3.4]">
+              <Image
+                key={c.slug}
+                src={c.image}
+                alt={c.name}
+                fill
+                sizes="(min-width: 1024px) 720px, 95vw"
+                className="object-cover"
+                style={{ objectPosition: c.focus }}
+              />
             </div>
-          ))}
+            <figcaption className="panel panel-sm relative -mt-16 ml-5 mr-10 bg-paper p-5 text-abyss sm:ml-10 sm:max-w-md" aria-live="polite">
+              <div className="flex items-center gap-3">
+                <span className="h-3.5 w-3.5 rotate-45 border-2 border-abyss" style={{ background: ELEMENT_COLOR[c.element] }} aria-hidden />
+                <span className="text-sm font-semibold text-abyss/70">
+                  {c.clan} clan, {c.element}
+                </span>
+              </div>
+              <p className="display mt-2 text-[2.6rem] text-abyss">{c.name}</p>
+              <p className="lore mt-2 text-lg text-abyss/85">{c.lore}</p>
+            </figcaption>
+          </figure>
+
+          {/* roster */}
+          <ul className="grid content-start gap-3" aria-label="Heroes">
+            {characters.map((ch, i) => {
+              const on = i === active;
+              return (
+                <li key={ch.slug}>
+                  <button
+                    onClick={() => setActive(i)}
+                    aria-pressed={on}
+                    className={`group flex w-full items-center gap-4 border-2 p-2 pr-4 text-left transition-[background-color,border-color,transform] duration-150 ${
+                      on
+                        ? "translate-x-1 border-paper bg-night shadow-[5px_5px_0_var(--abyss)]"
+                        : "border-transparent hover:border-paper/25 hover:bg-night/60"
+                    }`}
+                  >
+                    <span className="relative h-14 w-14 shrink-0 overflow-hidden border-2 border-abyss">
+                      <Image src={ch.image} alt="" fill sizes="56px" className="object-cover" style={{ objectPosition: ch.focus }} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="display block text-[1.6rem] leading-none">{ch.name}</span>
+                      <span className="mt-1 block text-sm text-muted">{ch.clan}</span>
+                    </span>
+                    <span
+                      className="h-3 w-3 rotate-45 border border-abyss"
+                      style={{ background: ELEMENT_COLOR[ch.element] }}
+                      aria-label={ch.element}
+                    />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
     </section>
