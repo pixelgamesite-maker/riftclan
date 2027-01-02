@@ -20,6 +20,7 @@ export function Footer() {
             </a>
           </div>
           <p className="text-sm text-muted">Built on Ink. Wallet data comes from public chain records.</p>
+          <p className="max-w-sm text-sm text-muted/80 md:text-right">Planned features can change. Nothing on this site is financial advice or a promise of returns.</p>
         </div>
       </div>
     </footer>

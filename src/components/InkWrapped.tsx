@@ -18,6 +18,7 @@ import {
   type WalletStats,
 } from "@/lib/ink";
 import { RiftCard, type Edges } from "./RiftCard";
+import { Status } from "./Status";
 
 function toEdges(s: WalletStats): Edges {
   return {
@@ -89,8 +90,9 @@ export function InkWrapped() {
   return (
     <section id="wrapped" className="relative scroll-mt-20 py-24 sm:py-32">
       <div className="mx-auto grid max-w-7xl gap-16 px-5 sm:px-8 lg:grid-cols-[1fr_auto] lg:gap-24">
-        <div className="max-w-xl">
-          <h2 className="display text-[clamp(2.8rem,6vw,4.75rem)]">Read any wallet on Ink</h2>
+        <div className="max-w-xl" data-reveal="left">
+          <Status kind="live" />
+          <h2 className="display mt-5 text-[clamp(2.8rem,6vw,4.75rem)]">Read any wallet on Ink</h2>
           <p className="mt-6 text-lg text-muted">
             Paste an address and we draw its Rift Card. The four numbers on the card come from what the
             wallet has actually done on Ink. More activity, higher numbers. In Duels, those numbers are
@@ -192,10 +194,10 @@ export function InkWrapped() {
             </div>
         </div>
 
-        <div className="relative flex flex-col items-center gap-8 lg:sticky lg:top-28 lg:self-start">
+        <div className="relative flex flex-col items-center gap-8 lg:sticky lg:top-28 lg:self-start" data-reveal="right">
           <div
             aria-hidden
-            className="halftone pointer-events-none absolute left-1/2 top-[42%] -z-10 h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full [mask-image:radial-gradient(closest-side,black_30%,transparent)]"
+            className="halftone pointer-events-none absolute left-1/2 top-[42%] -z-10 h-[min(620px,100vw)] w-[min(620px,100vw)] -translate-x-1/2 -translate-y-1/2 rounded-full [mask-image:radial-gradient(closest-side,black_30%,transparent)]"
             style={{ backgroundColor: "rgb(139 92 255 / 0.18)" }}
           />
           <RiftCard
@@ -222,6 +224,29 @@ export function InkWrapped() {
               Post on X
             </button>
           </div>
+        </div>
+      </div>
+      <div className="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+        <div className="panel panel-sm halftone bg-night p-6 sm:p-8" data-reveal>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h3 className="display text-[2.2rem]">Coming to your Rift Card</h3>
+            <Status kind="building" />
+          </div>
+          <ul className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ["Trading volume", "Your total across supported Ink DEXs and NFT markets."],
+              ["Apps you've used", "How many Ink apps you've touched, with activity and volume per app."],
+              ["Active days and wallet age", "How often you show up, and how long you've been on Ink."],
+              ["Monthly and yearly reports", "Your all-time card, or just this month or this year."],
+              ["More card designs", "Trading, gas, identity and explorer cards to pick from."],
+              ["A public link", "Share your report as a page, not only as an image."],
+            ].map(([t, d], i) => (
+              <li key={t} data-reveal style={{ ["--d" as string]: `${i * 70}ms`, ["--r" as string]: "0deg" }}>
+                <p className="font-bold">{t}</p>
+                <p className="mt-1 text-[0.95rem] text-muted">{d}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

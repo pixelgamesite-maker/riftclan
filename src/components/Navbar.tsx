@@ -6,8 +6,11 @@ import { Logo } from "./Logo";
 
 const links = [
   { href: "#wrapped", label: "Rift Card" },
-  { href: "#clans", label: "Clans" },
+  { href: "#pass", label: "Volume Pass" },
+  { href: "#evolution", label: "Evolution" },
   { href: "#duels", label: "Duels" },
+  { href: "#clans", label: "Clans" },
+  { href: "#roadmap", label: "Roadmap" },
 ];
 
 export function Navbar() {
@@ -30,7 +33,7 @@ export function Navbar() {
           <Logo size={42} />
         </a>
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-7 lg:flex">
           {links.map((l) => (
             <a
               key={l.href}
@@ -68,6 +71,7 @@ export function Navbar() {
           }}
         </ConnectButton.Custom>
       </nav>
+      <span aria-hidden className="page-progress absolute inset-x-0 bottom-0 h-[3px] bg-brass" />
     </header>
   );
 }

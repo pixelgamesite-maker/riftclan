@@ -12,7 +12,7 @@ export function Characters() {
     <section id="clans" className="relative scroll-mt-20 border-t-2 border-abyss bg-night/40 py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-8">
-          <div className="max-w-xl">
+          <div className="max-w-xl" data-reveal="left">
             <h2 className="display text-[clamp(2.8rem,6vw,4.75rem)]">Five clans, one rift</h2>
             <p className="mt-5 text-lg text-muted">
               Each hero belongs to a clan, and each clan fights with one element. Your wallet draws one of
@@ -32,7 +32,7 @@ export function Characters() {
 
         <div className="mt-14 grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
           {/* spotlight */}
-          <figure className="relative">
+          <figure className="relative" data-reveal="left">
             <div className="panel aspect-[4/3.4]">
               <Image
                 key={c.slug}
@@ -57,7 +57,7 @@ export function Characters() {
           </figure>
 
           {/* roster */}
-          <ul className="grid content-start gap-3" aria-label="Heroes">
+          <ul className="grid content-start gap-3" aria-label="Heroes" data-reveal="right">
             {characters.map((ch, i) => {
               const on = i === active;
               return (

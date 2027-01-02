@@ -1,4 +1,5 @@
-import Image from "next/image";
+import { FlipDeck } from "./FlipDeck";
+import { Status } from "./Status";
 import { BEATS, ELEMENT_COLOR, ELEMENT_ORDER } from "@/lib/characters";
 
 const C = 160;
@@ -82,25 +83,31 @@ const steps = [
 
 export function CardGame() {
   return (
-    <section id="duels" className="relative scroll-mt-20 py-24 sm:py-32">
-      <div className="mx-auto grid max-w-7xl items-start gap-16 px-5 sm:px-8 lg:grid-cols-[1fr_1fr] lg:gap-20">
-        <div className="relative">
-          <div className="panel aspect-square -rotate-1">
-            <Image
-              src="/art/crew.webp"
-              alt="Three heroes standing together under a blue sky"
-              fill
-              sizes="(min-width: 1024px) 600px, 95vw"
-              className="object-cover"
-            />
+    <section id="duels" className="relative scroll-mt-20 overflow-hidden border-y-2 border-abyss bg-night/40 py-24 sm:py-32">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-8">
+          <div className="max-w-2xl" data-reveal="left">
+            <Status kind="next" />
+            <h2 className="display mt-5 text-[clamp(2.8rem,6vw,4.75rem)]">Duels</h2>
+            <p className="mt-5 text-lg text-muted">
+              A head-to-head card game where elements matter more than luck. Flip a card and its powers are on
+              the back. Rules are still being tuned, and this is where they stand today.
+            </p>
           </div>
-          <span className="display absolute -right-2 top-8 rotate-6 border-[3px] border-abyss bg-brass px-5 py-2 text-[2rem] text-abyss shadow-[5px_5px_0_var(--abyss)] sm:-right-6">
-            Coming soon
-          </span>
-          <div className="panel panel-sm halftone mx-auto mt-8 grid w-full max-w-[320px] place-items-center bg-night p-4 sm:absolute sm:-bottom-10 sm:-right-8 sm:mt-0 sm:w-[300px]">
+        </div>
+
+        <div className="mt-14">
+          <FlipDeck />
+        </div>
+
+        <div className="mt-20 grid items-start gap-14 lg:grid-cols-[auto_1fr] lg:gap-20">
+          <div
+            data-reveal="left"
+            className="panel panel-sm halftone mx-auto grid w-full max-w-[340px] place-items-center bg-night p-5"
+          >
             <ElementCycle />
             <p className="mt-1 text-center text-sm text-muted">Every element beats two and loses to two.</p>
-            <ul className="mt-3 w-full space-y-1 border-t-2 border-abyss pt-3 text-[0.85rem]">
+            <ul className="mt-3 w-full space-y-1 border-t-2 border-abyss pt-3 text-[0.9rem]">
               {ELEMENT_ORDER.map((el) => (
                 <li key={el} className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rotate-45 border border-abyss" style={{ background: ELEMENT_COLOR[el] }} aria-hidden />
@@ -110,34 +117,29 @@ export function CardGame() {
               ))}
             </ul>
           </div>
-        </div>
 
-        <div className="max-w-xl sm:pt-16 lg:pt-4">
-          <h2 className="display text-[clamp(2.8rem,6vw,4.75rem)]">Duels open next</h2>
-          <p className="mt-6 text-lg text-muted">
-            A head-to-head card game where elements matter more than luck. Rules are still in playtesting,
-            and this is where they stand today.
-          </p>
+          <div className="max-w-xl">
+            <h3 className="display text-[2.4rem]" data-reveal>How a duel works</h3>
+            <ol className="mt-8 space-y-6">
+              {steps.map((st, i) => (
+                <li key={i} className="flex gap-5" data-reveal style={{ ["--d" as string]: `${i * 110}ms` }}>
+                  <span className="display num grid h-12 w-12 shrink-0 place-items-center border-2 border-paper text-2xl">
+                    {i + 1}
+                  </span>
+                  <p className="pt-2 text-[1.05rem]">{st}</p>
+                </li>
+              ))}
+            </ol>
 
-          <ol className="mt-10 space-y-6">
-            {steps.map((s, i) => (
-              <li key={i} className="flex gap-5">
-                <span className="display num grid h-12 w-12 shrink-0 place-items-center border-2 border-paper text-2xl">
-                  {i + 1}
-                </span>
-                <p className="pt-2 text-[1.05rem]">{s}</p>
-              </li>
-            ))}
-          </ol>
-
-          <div className="panel panel-sm mt-12 bg-night p-6">
-            <p className="display text-[2rem]">Your card is your ticket</p>
-            <p className="mt-2 text-muted">
-              Early access will go to active Ink wallets. Read yours to see where your card stands.
-            </p>
-            <a href="#wrapped" className="btn btn-brass mt-5">
-              Read my wallet
-            </a>
+            <div className="panel panel-sm mt-12 bg-night p-6" data-reveal>
+              <p className="display text-[2rem]">Your card is your ticket</p>
+              <p className="mt-2 text-muted">
+                Early access goes by Volume Pass tier. Read your wallet to see where your card stands.
+              </p>
+              <a href="#wrapped" className="btn btn-brass mt-5">
+                Read my wallet
+              </a>
+            </div>
           </div>
         </div>
       </div>

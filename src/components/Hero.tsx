@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import { Status } from "./Status";
 
 type PanelSpec = {
   src: string;
@@ -64,7 +65,7 @@ export function Hero() {
   return (
     <section id="top" className="relative overflow-hidden pt-28 pb-16 sm:pt-36 lg:pb-24">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
-        <div className="relative z-10 max-w-xl">
+        <div className="relative z-10 max-w-xl" data-reveal="left">
           <p className="mb-6 inline-flex items-center gap-2 border-2 border-paper/20 bg-night/70 px-3 py-1.5 text-sm text-muted">
             <span className="h-2 w-2 rotate-45 bg-violet" aria-hidden />
             A clan universe on Ink
@@ -73,33 +74,48 @@ export function Hero() {
             Your trades leave ink.
           </h1>
           <p className="mt-7 max-w-md text-lg text-muted">
-            Rift Clans reads your wallet on Ink and draws it as a card. Share it now. Fight with it when
-            Duels open.
+            Rift Clans reads your wallet on Ink and draws it as a card. Share it now, grow it with
+            Evolution, and fight with it when Duels open.
           </p>
           <div className="mt-9 flex flex-wrap gap-4">
             <a href="#wrapped" className="btn btn-brass">
               Read my wallet
             </a>
-            <a href="#clans" className="btn btn-ghost">
-              Meet the clans
+            <a href="#ecosystem" className="btn btn-ghost">
+              See what&apos;s coming
             </a>
           </div>
+          <ul className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.95rem] text-muted">
+            <li className="flex items-center gap-2.5">
+              <Status kind="live" tilt={false} /> Rift Card
+            </li>
+            <li className="flex items-center gap-2.5">
+              <Status kind="next" tilt={false} /> Genesis mint
+            </li>
+            <li className="flex items-center gap-2.5">
+              <Status kind="next" tilt={false} /> Duels
+            </li>
+          </ul>
         </div>
 
         <div
           ref={stage}
+          data-scroll
           onPointerMove={onMove}
           onPointerLeave={onLeave}
           className="relative mx-auto aspect-[1/1.02] w-full max-w-[640px]"
-          style={{ ["--px" as string]: 0, ["--py" as string]: 0 }}
+          style={{ ["--px" as string]: 0, ["--py" as string]: 0, ["--p" as string]: 0.3 }}
         >
           {panels.map((p, i) => (
             <figure
               key={p.src}
+              data-reveal="pop"
               className={`panel absolute ${p.className}`}
               style={{
-                translate: `calc(var(--px) * ${p.depth}px) calc(var(--py) * ${p.depth}px)`,
-                transition: "translate 300ms cubic-bezier(.2,.7,.3,1)",
+                ["--d" as string]: `${150 + i * 120}ms`,
+                translate: `calc(var(--px) * ${p.depth}px) calc(var(--py) * ${p.depth}px + (var(--p) - 0.3) * ${-p.depth * 6}px)`,
+                transition:
+                  "translate 300ms cubic-bezier(.2,.7,.3,1), opacity 500ms ease var(--d), transform 700ms cubic-bezier(0.2,0.9,0.25,1.15) var(--d)",
               }}
             >
               <Image
