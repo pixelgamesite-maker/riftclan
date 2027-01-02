@@ -330,8 +330,8 @@ body::after {
 
 /* Hero background: slow push-in and drift as the page scrolls (--p from [data-scroll]) */
 .hero-art {
-  transform: scale(calc(1 + var(--p) * 0.12)) translateY(calc(var(--p) * 40px));
-  transform-origin: 50% 0%;
+  transform: scale(calc(1.02 + (var(--p) - 0.5) * 0.2)) translateY(calc((var(--p) - 0.5) * 50px));
+  transform-origin: 70% 25%;
   will-change: transform;
 }
 .motion .hero-art {
